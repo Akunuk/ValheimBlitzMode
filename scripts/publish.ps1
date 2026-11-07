@@ -49,9 +49,15 @@ if ($Target.Equals("Debug")) {
     
     $plug = New-Item -Type Directory -Path "$DeployPath\$name" -Force
     Write-Host "Copy $TargetAssembly to $plug"
-    Copy-Item -Path "$TargetPath\$name.dll" -Destination "$plug" -Force
-    Copy-Item -Path "$TargetPath\$name.pdb" -Destination "$plug" -Force
-    Copy-Item -Path "$TargetPath\$name.dll.mdb" -Destination "$plug" -Force
+    Copy-Item -Path "$TargetPath\$name.dll" -Destination "$plug\$name.dll.new" -Force
+    try {
+        Copy-Item -Path "$TargetPath\$name.dll" -Destination "$plug\$name.dll" -Force
+        Copy-Item -Path "$TargetPath\$name.pdb" -Destination "$plug" -Force -ErrorAction SilentlyContinue
+        Copy-Item -Path "$TargetPath\$name.dll.mdb" -Destination "$plug" -Force -ErrorAction SilentlyContinue
+        Write-Host "COPIED_MAIN=true"
+    } catch {
+        Write-Host "COPIED_MAIN=false (Valheim has the DLL locked). Quit the game and copy $name.dll.new over $name.dll"
+    }
 }
 
 if($Target.Equals("Release")) {

@@ -371,5 +371,10 @@ FodyWeavers.xsd
 # not the valheim path file
 Environment.props
 
+# local world saves and old map experiments
+worlds-backup/
+archive/
+JotunnModStubUnity/
+
 # not the generated dll for thunderstore
 */Package/plugins/*

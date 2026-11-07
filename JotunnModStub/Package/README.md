@@ -1,14 +1,5 @@
-﻿# JotunnModStub
-Upon building for release, this README.md is copied into the `Package` folder for thunderstore packaging. Remember to also edit the manifest.json and supply your own mod icon.
+# XBlitz
 
-## Installation (manual)
+ARAM Blitz for Valheim. On spawn: pick 1 of 3 class cards, then Melee or Ranged.
 
-
-## Features
-
-
-## Changelog
-
-
-## Known issues
-You can find the github at:
+Requires BepInExPack Valheim and Jotunn. Console: `xblitz_redraft`.

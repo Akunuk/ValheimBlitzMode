@@ -1,14 +1,9 @@
-﻿# JotunnModStub
-Upon building for release, this README.md is copied into the `Package` folder for thunderstore packaging. Remember to also edit the manifest.json and supply your own mod icon.
+# XBlitz
 
-## Installation (manual)
+1. Pick **Melee** or **Ranged**.
+2. Pick **1 of 3 class cards**.
 
+Melee: Warrior (1H), Warrior (2H), Berserker (axes), Scout (knives, stealth, speed).  
+Ranged: Scout (bows, stealth, speed), Mage (elemental), Mage (blood).
 
-## Features
-
-
-## Changelog
-
-
-## Known issues
-You can find the github at:
+Console: `xblitz_redraft`.

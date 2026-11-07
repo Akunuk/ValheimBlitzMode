@@ -1,0 +1,261 @@
+# VALHEIM BLITZ: MASTER DESIGN DOCUMENT
+
+**Project Title:** Valheim Blitz  
+**Game Mode Style:** ARAM Blitz (Single-Lane Bridge / PvP / Fast-Paced Progression)  
+**Core Mechanic:** Weapon-Based Skill Milestones, Base Buffet Architecture, & Runic Progression Choices  
+
+---
+
+## 1. CORE MATCH FLOW & SYSTEM DESIGN
+
+```text
+ [ JOIN MATCH ] ──> Lock 15s Prep Phase ──> Draft 1 of 3 Random Class Cards
+                        │
+                        ▼
+ [ THE BUFFET ] ──> Walk up to Feast Tables ──> Eat up to 3 Distinct Foods (HP/Stam/Eitr)
+                        │
+                        ▼
+ [ IN COMBAT ]  ──> Fight Minions & Players ──> Gain Accelerated Weapon XP
+                        │                             │
+                        │                             ▼
+                        │                      Level Up Weapon Skill (+1 Level)
+                        │                             │
+       ┌────────────────┴────────────────┐            ▼
+       ▼                                 ▼       Earn 1 Rune Point
+  (Player Dies)                    (Player Lives)     (Banked on UI)
+       │                                 │                    │
+       ▼                                 ▼                    ▼
+[ RESPAWN TIMER ]                  Keep Fighting      Quick-Draft Choices
+ Full UI Intercepts Screen         with Points Banked  Hit [Ctrl+1 / 2 / 3]
+ Safely browse & select Runes      (No Combat Risk)   Instantly lock in power
+       │                                 │                    │
+       └────────────────┬────────────────┘                    │
+                        │                                     │
+                        ▼                                     ▼
+                [ MATCH CONTINUES ] ──────────────────────────┘
+```
+
+### 1.1 Match Start & Class Selection
+*   **The Preparation Phase:** Upon first joining the match, players are locked in a 15-second Preparation Phase behind an invisible ward barrier at their base spawn points.
+*   **Class Selection UI:** A custom UI overlay presents 3 random Class Cards chosen from a global pool of 6 available classes.
+*   **Class Persistence:** Once a class is selected, the player remains locked into that class for the entire duration of the match. Weapon loadouts are assigned instantly based on that class.
+
+### 1.2 The Respawn Loop & Death Timer
+*   **The Penalty Timer:** Dying triggers an automated Death Respawn Timer that scales dynamically based on match length (10 to 45 seconds).
+*   **The Drafting Window:** While a player is dead, the full, immersive 3-Card Drafting UI automatically overlays on top of the respawn screen if they have unspent Rune Points. This utilizes dead time for drafting, ensuring players do not have to halt combat while alive to read long cards. All active food buffs are completely wiped upon death, requiring players to re-buff at the buffet tables before re-entering the lane.
+
+### 1.3 Progression & Weapon-Level Milestones
+*   **No Character Levels:** The mod completely bypasses standard character leveling. Progression is tied entirely to Valheim Weapon Skill Levels (e.g., Swords, Bows, Elemental Magic, Blood Magic).
+*   **The Level-Up Trigger:** Hitting minions or enemy players grants massive, accelerated Weapon XP.
+*   **The Milestones:** Every single time an active weapon skill increases (+1 Level), the player immediately earns 1 Rune Point.
+*   **Dynamic Pools:** Rune Point selection choices are filtered based on the active weapon held in the player's hand (`Player.GetRightHandItem()`), preventing diluted card options.
+
+### 1.4 Spending Points: The "Banked Points" System
+To prevent mid-combat disruption, players are never forced to draft while alive. Instead:
+1.  **Banked Points:** Earned Rune Points accumulate as a "banked" currency visible on the UIhud.
+2.  **Death Timer Draft:** Casual or unhurried players can wait until they die, at which point the full UI card draft opens safely during respawn.
+3.  **Quick-Keys While Alive:** Experienced players who already know the card specs can instantly hit rapid shortcuts (`[Ctrl+1]`, `[Ctrl+2]`, or `[Ctrl+3]`) to spend points and upgrade on the fly in under a second without opening menus.
+
+---
+
+## 2. THE BASE BUFFET SYSTEM (FOOD LOGISTICS)
+
+To eliminate inventory management while emphasizing tactical setups, food items are purely interactive fixtures on the spawn platform. Players select what they eat *after* choosing their class.
+
+### 2.1 Rules of the Feast
+*   **No Inventory Looting:** Food items cannot be physically placed into backpack slots or dragged onto the quick-slots bar.
+*   **The Interaction:** Players walk up to infinite platters on long tables located inside the neutral zones and press the interaction key (`[E] Eat`) to consume a buff.
+*   **The 3-Slot Threshold:** A player can choose a total of 3 *different* food types to tailor their health, stamina, and Eitr ratios. They cannot eat the same food twice to stack it.
+*   **The Perimeter Check:** Leaving the base ward boundary line with actual food items in the player's inventory triggers an automatic deletion script to prevent lane exploit drops.
+
+### 2.2 The Feast Tables
+
+#### Table A: The Boar & Lox Platters (High Health Focus)
+*   **Cooked Lox Meat:** +70 Flat HP / +20 Stamina.
+*   **Meat Platter:** +65 Flat HP / +15 Stamina (Heavy health regeneration tick modifier).
+*   **Honey Glazed Chicken:** +60 Flat HP / +30 Stamina.
+
+#### Table B: The Onion & Mushroom Bowls (High Stamina Focus)
+*   **Mushroom Omelette:** +15 Flat HP / +75 Stamina (Reduces jump stamina depletion rates).
+*   **Onion Soup:** +20 Flat HP / +60 Stamina (Accelerates stamina regeneration curves).
+*   **Fish Wraps:** +30 Flat HP / +65 Stamina.
+
+#### Table C: The Eitr Cauldrons (High Magic Focus)
+*   **Seeker Aspic:** +15 Flat HP / +15 Stamina / +85 Eitr.
+*   **Yggdrasil Porridge:** +20 Flat HP / +20 Stamina / +80 Eitr.
+*   **Misthare Supreme:** +40 Flat HP / +20 Stamina / +65 Eitr (Prevents low-health mages from being instantly shot by a rogue arrow).
+
+---
+
+## 3. THE GLOBAL 6-CLASS RUNIC REPERTOIRE
+
+Runes are split into Offensive and Defensive/Utility tracks. When presented, they can upgrade a core spell, add a unique perk, or introduce high-variance stat trade-offs.
+
+### 3.1 Mage (Elemental damage & shields)
+#### Offensive Runes
+*   **Perk Rune - Stormborn Touch:** Every attack has a 15% chance to apply *Electrocuted* to the target. Electrocuted enemies take 15% increased damage from all sources for the next 5 seconds.
+*   **Upgrade Rune - Chain Voltage:** Your primary lightning bolt now chains to 1 additional target, dealing 70% of the initial damage.
+*   **Trade-Off Rune - High Voltage:** Increases critical strike damage by +20%, but increases Eitr (Mana) cost by 15%.
+*   **Trade-Off Rune - Static Flow:** Reduces Eitr cost by 25%, but reduces flat attack damage by 10% (Allows rapid-fire casting).
+
+#### Defensive/Utility Runes
+*   **Perk Rune - Overload Shield:** When your Eitr pool is completely empty, instantly gain a lightning barrier that absorbs up to 50 damage (30-second cooldown).
+*   **Utility Rune - Kinetic Discharge:** Taking a melee hit releases a static shock that knocks back all nearby enemies by 3 meters.
+
+### 3.2 Warrior (Heavy tanking & parry)
+#### Offensive Runes
+*   **Perk Rune - Vanguard Impact:** Your secondary heavy attacks create an earthen shockwave dealing 50% stagger damage to all targets within 3 meters.
+*   **Upgrade Rune - Batter:** Club and mace attacks reduce the target's physical resistance by 15% for 5 seconds.
+*   **Trade-Off Rune - Heavy Edge:** Sword attacks deal +15% Slashing damage, but increase attack stamina costs by 15%.
+
+#### Defensive/Utility Runes
+*   **Perk Rune - Aegis Bulwark:** Regular blocks restore 5 Stamina. Perfect parries restore 15 Stamina.
+*   **Upgrade Rune - Phalanx Wall:** While blocking, teammates standing directly behind your shield line receive 20% reduced ranged damage.
+*   **Trade-Off Rune - Iron Fortress:** Gain +25% total Armor block value, but your base movement speed is reduced by 5%.
+
+### 3.3 Rogue (High speed, backstabs & bows)
+#### Offensive Runes
+*   **Perk Rune - Shadowstep Strike:** Melee attacks landed from behind an enemy deal an additional +50% backstab damage.
+*   **Upgrade Rune - Toxic Fangs:** Dagger attacks apply a stacking poison effect dealing 5 Poison damage per second for 4 seconds (max 3 stacks).
+*   **Trade-Off Rune - Glass Arrow:** Bow attacks deal +25% Pierce damage, but maximum health is reduced by 15 points while a bow is actively held.
+*   **Trade-Off Rune - Flurry:** Reduces dagger stamina swinging costs by 30%, but reduces flat stagger damage values by 20%.
+
+#### Defensive/Utility Runes
+*   **Perk Rune - Tumble:** Dodging consumes 50% less stamina and grants complete status immunity frames during the roll.
+*   **Utility Rune - Smoke Screen:** When health drops below 25%, deploy a smoke cloud that blinds enemy minions and breaks player auto-targeting fields for 4 seconds.
+
+### 3.4 Berserker (Two-Handed Axe Specialist)
+#### Offensive Runes
+*   **Perk Rune - Thirst for Slaughter:** Killing a minion grants +10% attack speed for 4 seconds. Killing a player grants +30% attack speed for 8 seconds.
+*   **Upgrade Rune - Cleave the Earth:** The shockwave radius of your secondary ground-slam attack is increased by 100%.
+*   **Trade-Off Rune - Reckless Abandon:** Gain a flat +15% Critical Strike Chance, but your physical damage resistance is permanently reduced by 8%.
+
+#### Defensive/Utility Runes
+*   **Perk Rune - Diehard:** When falling below 20% health, instantly cleanse all negative status effects (Poison, Fire, Freeze) and gain 50% staggered resistance for 5 seconds.
+*   **Utility Rune - Momentum:** Sprinting forward for more than 3 seconds makes you completely immune to knockback effects on the bridge.
+
+### 3.5 Shaman (Healing, slow zones & buffs)
+#### Offensive Runes
+#### Offensive Runes (Continued)
+*   **Perk Rune - Bramble Patch:** Nature magic spells sprout thorny vines on the bridge floor, dealing 8 Pierce damage per second and slowing enemies by 20%.
+*   **Upgrade Rune - Pollen Burst:** Primary attacks have a 10% chance to detonate a toxic cloud, dealing 20 Poison damage over 5 seconds within a 3-meter radius.
+*   **Trade-Off Rune - Overgrowth:** Increases the area-of-effect radius of all nature spells by 40%, but increases total Eitr costs by 20%.
+*   **Trade-Off Rune - Rapid Sprout:** Reduces spell casting times by 25%, but reduces flat elemental spell damage outputs by 10%.
+
+#### Defensive/Utility Runes
+*   **Perk Rune - Ancient Bark Skin:** Grants yourself and the nearest ally a shield that provides +20 Armor and cuts poison status durations in half for 6 seconds.
+*   **Utility Rune - Elder's Favor:** Deploys a healing totem on a 45-second cooldown that heals allies inside its 4-meter radius for 5 Health per second.
+
+---
+
+### 3.6 Dread-Lord (Necromancy, body blockers & lifesteal)
+#### Offensive Runes
+*   **Perk Rune - Draugr Vanguard:** Summons a temporary skeleton warrior that charges down the bridge center line to block movement and draw minion aggro.
+*   **Upgrade Rune - Corrupted Burst:** When an active summoned skeleton minion dies, it explodes to deal 40 Blunt and Spirit damage in a tight circle.
+*   **Trade-Off Rune - Dark Command:** Active summons deal 30% more attack damage, but your own character's base physical damage traits are reduced by 15%.
+
+#### Defensive/Utility Runes
+*   **Perk Rune - Soul Feast:** Dying units within an 8-meter field instantly restore 4 Health points and 6 Eitr points directly to your character pools.
+*   **Upgrade Rune - Grim Ward:** Active summoned units absorb 15% of the direct incoming damage intended for the player, routing it into their own health metrics.
+*   **Trade-Off Rune - Blood Bargain:** Instantly sacrifices 15% of your current health to refill 50% of your maximum Eitr pool capacity (20-second cooldown).
+*   **Utility Rune - Chilling Presence:** Enemies standing within 4 meters of you or your active summons have their stamina regeneration rate reduced by 15%.
+
+---
+
+## 4. MAP BLUEPRINT & ENVIRONMENTAL HAZARDS
+
+```text
+[BASE] ── 6m ── [DOLMEN + 2 ROCKS] ── 6m ── [TAR + 2 BRIDGES] ── [FULING OUTPOST] ── [MID TOWER] ── …
+ spawn          3-stone + hop / hide           pit, L/R bridges              StoneTower1     StoneTower3
+ hall           mirrored both sides            knockoff into tar             ±68             x=0
+```
+
+### 4.1 Linear Grid Layout (X-Axis Rig)
+The lane is a generated ocean island (any seed). Vanilla ocean is Y=30, so the walkable deck sits at **Y=50**, not at sea level. The island is a compact rectangle: enclosed spawn halls at the short ends, MID in the center, outer towers between. Outside the halls the ground is **Plains**. No animals or trees. Labyrinth removed (archived `archive/labyrinth-2026-11-07`).
+
+**World scale (meters), door toward mid — both sides mirrored:**
+
+| Piece | X | Length | Notes |
+|---|---|---|---|
+| Whole island | −150 to +150 | 300 m | **40 m** wide, deck 50 |
+| Spawn halls | ±120 to ±150 | 30 m | 36 m halls, 2 m lip, safe zone |
+| Main door | ±120, Z=0 | — | only hall exit |
+| Plains pad | ±114 to ±120 | 6 m | first Plains grass after the door |
+| Grass + dolmen + 2 rocks | ±98 to ±114 | 16 m | 1× `Dolmen01` (3-stone), 2× `Rock_4`, bushes |
+| Open approach | ±92 to ±98 | 6 m | |
+| Tar + bridges | ±84 to ±92 | 8 m | 3.5 m pit filled with `TarLiquid`; two 4×8 m invincible bridges at Z=±10 (rails). Never `TarPit` location |
+| Fuling outpost | ±68 | 14 m | real `StoneTower1` (wiki Fuling Outpost). Never `GoblinCamp` |
+| Mid Fuling tower | 0 | 14 m | real `StoneTower3` / `Ruin3`, arbalest on roof |
+| Door-to-door | 240 m | — | cannot bow-snipe |
+
+Vanilla location sizes (Jötunn location-list): `StoneTower1`/`StoneTower3` 14 m, `Ruin3` 10 m, `Dolmen01` 8 m. `GoblinCamp2` is 30 m — **do not stamp**. `TarPit*` is a terrain crater — **do not stamp**; tar is heightmap + liquid visuals + floor bridges.
+
+*   **The Team Bases (spawn halls):** Roofed 30×36 m rooms. Players spawn inside, eat at 3 buffet tables, then leave through **one central door** facing the lane. Inside the hall is a safe zone (no damage). Walking off the island teleports back to the nearest spawn.
+*   **Main Base Towers / The Core:** 3-story keep at the back wall of each hall. 10,000 HP later; visual keep is stamped now. Destroying this tower wins the game.
+*   **Outer Fuling Outposts (X ±68):** Real Plains `StoneTower1` (dark stone + banners). Invincible, no Fuling spawns. `GoblinTurret` arbalest on the roof. Shrine behind each (50 HP/Stamina, 60 s cooldown later).
+*   **Mid Fuling Tower (X=0):** Real Plains `StoneTower3` (fallback `Ruin3`). Same rules: invincible, no camp, arbalest on the roof.
+
+### 4.2 Lane structure (from the map sketch)
+*   **Plains grass:** 6 m after the hall door the biome is Plains. A 16 m patch with **1 three-stone dolmen** (`Dolmen01`), **2 Rock_4** boulders, and mini bushes. Center lane stays open.
+*   **Tar pits:** 8 m band, 3.5 m deep, full lane width, filled with `TarLiquid` + `tarlump1`. The only walkways are two small **indestructible** bridges (4 m wide × 8 m long) at Z=±10, with rail poles. Hits knock a player into the tar. No center walkway. No `TarPit` location.
+*   **Towers:** Real Fuling outposts at X ±68 (`StoneTower1`) and a real Fuling tower at mid (`StoneTower3`). Never `GoblinCamp`.
+*   **Island ends:** Land stops at X=±150. Past each hall is ocean — no extra Meadows strip and no trees.
+
+### 4.3 Detailed Voxel & Prop Map Architecture (Spawn Prefabs)
+This mapping handles the exact Valheim object IDs (`prefabs`) required for the map configuration.
+
+*   **Foundation:** World-gen heightmap is the land (not hoe/shovel). Halls Meadows, lane Plains. Grass/bushes allowed; trees and wildlife stripped. Stamped pieces use ghost init so they persist.
+*   **Safe Zone Barrier:** `guard_stone` ward at each base. Scripted radius expansion ($r=50$) later enforces invincible tags and vaporizes hostile units.
+*   **The Base Buffet Arrays:** Composed of 3x wooden tables (`piece_table`) matching food trigger indices:
+    *   *Table 1:* `LoxMeatCooked`, `MeatPlatter`, `ChickenGlazedCooked`
+    *   *Table 2:* `MushroomOmelet`, `OnionSoup`, `FishWraps`
+    *   *Table 3:* `SeekerAspic`, `YggdrasilPorridge`, `MagicallyStuffedMisthare`
+*   **Turrets & Shrines:** `piece_turret` at each outer tower, shrine/sign behind. Cores use `piece_workbench` until custom 10k HP towers exist.
+*   **Trap Details:** Flanking hazards: `piece_sharpstakes` / `piece_stakewall` at mid Z=±12.
+
+---
+
+## 5. MINION SPAWNING SYSTEM
+
+### 5.1 Spawn Logistics & Timing
+*   **Base Layout:** Spawning pools are located directly behind the starting spawn points at opposite ends of the bridge (Left Base vs. Right Base).
+*   **The Spawn Interval:** Minions spawn in waves every 30 seconds. This allows enough time to clear a wave, push forward, and engage before reinforcements arrive.
+
+### 5.2 Evolving Minion Waves (Game Progression)
+Minion waves automatically scale up across three distinctive phases matching match duration. Minion health scales up slightly every 2 minutes, but their Weapon XP payout remains static to reward active and accurate play.
+
+#### Phase 1: Early Game (0:00 - 5:00) — The Meadows & Black Forest Faction
+*   **3x Melee Minions:** *Greydwarfs* (Basic fodder, pushes forward to swing claws).
+*   **2x Ranged Minions:** *Greydwarf Shamans* (Throws poison clusters, keeps players moving).
+*   **1x Siege Minion:** *Greydwarf Brute* (Slow, high health, acts as a primary frontline meat-shield).
+
+#### Phase 2: Mid Game (5:00 - 12:00) — The Swamp & Mountains Faction
+*   **3x Melee Minions:** *Draugrs* (Armed with iron axes, high stagger resistance).
+*   **2x Ranged Minions:** *Draugr Archers* (Fires precise, high-damage arrows targeting ranged classes).
+*   **1x Siege Minion:** *Stone Golem (Miniaturized)* (Massive health pool, high physical damage resistance, demands elemental magic to clear).
+
+#### Phase 3: Late Game (12:00+) — The Plains & Mistlands Faction
+*   **3x Melee Minions:** *Fulings* (Fast, erratic movement, high scaling melee damage).
+*   **2x Ranged Minions:** *Fuling Shamans* (Casts fireballs and projects protective bubbles over their wave).
+*   **1x Siege Minion:** *Seeker Brute* (Deals high damage to gates/towers and features a massive knockback attack).
+
+### 5.3 The "Super Minion" Mechanic
+*   **Boon of Muspelheim:** Destroying an enemy outer defense tower grants your base a permanent wave upgrade.
+*   **The Threat:** The wave's default Siege Minion is permanently upgraded to an Ashlands *Charred Warrior*, wielding a massive tower shield that blocks incoming player projectiles and creates safe forward-push lanes.
+
+---
+
+## 6. TECHNICAL IMPLEMENTATION NOTES (FOR MODDING)
+
+1.  **XP Hooking:** The mod must hook into `Skills.RaiseSkill()` via a Harmony prefix patch to intercept default level-up triggers, tracking weapon changes and incrementing custom banked Rune Points.
+2.  **UI Canvas Injection:** A custom Unity UI canvas needs to be injected into the game's viewport, listening for `Player.IsDead()` or specific keystrokes (`Ctrl+1/2/3`) to process character alterations safely.
+3.  **Food Inventory Purge:** An `OnTriggerExit` collider handle must be bound to the base lane boundary. Crossing this vector coordinates fires a inventory verification step:
+    ```csharp
+    foreach (ItemData item in playerInventory.GetAllItems()) {
+        if (item.m_shared.m_food > 0) {
+            playerInventory.RemoveItem(item);
+        }
+    }
+    ```
+4.  **Weapon Locking:** The mod checks `Player.GetRightHandItem()` to verify if the active weapon matches the selected class requirements, restricting weapon swapping abuses.
+
