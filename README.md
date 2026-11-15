@@ -25,67 +25,87 @@ The danger is a **name match**, not multiplayer itself:
 
 Disable the plugin (TMM toggle, or F1 **Enabled** off) when you leave Blitz. That is the switch that makes every other save and server vanilla. Empty world name = no wipe (fail closed). Empty `ArenaWorldFilter` = never an arena.
 
-## Install from ZIP (friends — no git, no Visual Studio)
+## Install from ZIP (friends — do this in order)
 
-**This is the install.** Do not clone GitHub. Do not run `dotnet build`. You need a zip named like `Akunuk-XBlitz-0.36.2.zip` (from the person who built it, or a GitHub Release). Searching Thunderstore for “XBlitz” still finds nothing until the mod is published.
+You need the file **`Akunuk-XBlitz-0.36.2.zip`** (sent to you).  
+Do **not** clone GitHub. Do **not** use the green GitHub **Code → Download ZIP** (that is source code, not the mod). Do **not** run `dotnet build`. Do **not** unzip into the Steam Valheim folder.
 
-### 1. Thunderstore: BepInEx + Jötunn (once)
+**Safety:** use this mod only with a new world named `XBlitzv3` and a new character. Disable XBlitz in TMM (or F1 → XBlitz → Enabled off) before you join anyone else’s server or open a survival save.
+
+### 1. Steam
+
+Install Valheim. Add launch option `-console` (Steam → Valheim → Properties → Launch options) so F5 works later.
+
+### 2. Thunderstore Mod Manager
 
 1. Install [Thunderstore Mod Manager](https://www.overwolf.com/app/thunderstore-thunderstore_mod_manager) (or r2modman).
-2. Create a Valheim profile (any name, e.g. `Blitz`).
-3. In that profile’s **Online** tab, install:
+2. Select game **Valheim**.
+3. **Create profile**. Name it `Blitz` (any name is fine).
+4. Open that profile. **Online** tab → install these two (search, Install):
    - **BepInExPack Valheim** (`denikson-BepInExPack_Valheim`)
    - **Jötunn** (`ValheimModding-Jotunn`)
-4. Importing a local zip does **not** install those two for you. Skip this and the game will not load XBlitz.
+5. Leave both **enabled**.
 
-Always start with **Modded** / **Launch** on that profile. Steam Play will not load plugins. Add `-console` to Valheim launch options if F5 does nothing.
+The XBlitz zip does **not** install those two for you. Skip them and the plugin will not load.
 
-### 2. Import the XBlitz zip
+### 3. Import `Akunuk-XBlitz-0.36.2.zip`
 
-1. Quit Valheim.
-2. Open the same TMM profile.
-3. **Settings** (cog) → **Import local mod** → pick `Akunuk-XBlitz-*.zip`.
+1. **Quit Valheim** if it is running.
+2. Stay in the **Blitz** TMM profile.
+3. Open **Settings** (cog) → **Import local mod** → select `Akunuk-XBlitz-0.36.2.zip`.
    - r2modman: **Settings** → **Import local mod**.
-   - If there is no Import button: drag the zip onto the mod list.
-4. Enable **XBlitz**. Leave BepInEx and Jötunn enabled.
-5. **Launch** from TMM.
+   - No Import button: **drag the zip onto the mod list**.
+4. Confirm **XBlitz**, **BepInExPack Valheim**, and **Jötunn** are all **on**.
+5. Press **Modded** / **Launch** in TMM. Do **not** press Steam Play.
 
-Do **not** unzip into `Steam\steamapps\common\Valheim`. TMM must import the zip so it lands in that profile’s `BepInEx\plugins`.
+If TMM refuses the zip: unzip it. You must see `manifest.json` and `plugins\XBlitz.dll`. Copy that whole folder to:
 
-Manual fallback: unzip. You should see `manifest.json` and `plugins\XBlitz.dll`. Copy the whole extracted folder to:
+`%APPDATA%\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Blitz\BepInEx\plugins\Akunuk-XBlitz\`
 
-`%APPDATA%\Thunderstore Mod Manager\DataFolder\Valheim\profiles\<YourProfile>\BepInEx\plugins\Akunuk-XBlitz\`
+(Use your profile name if it is not `Blitz`.)
 
-In-game, **F1** must show **XBlitz 0.36.2**. If F1 has no XBlitz: wrong profile, zip not imported, or you launched vanilla Steam.
+### 4. New character (do not reuse survival)
 
-### 3. Create the world (name + seed)
+On the Valheim start screen:
 
-Start → **New** world. The gate is the **world name**, not the numeric seed.
+1. **Start** → **New** character (not Select on an old viking).
+2. Name it something like `BlitzHero`.
+3. Create. This character is Blitz-only: each join resets class / skills / powers. Inventory and hammer stay.
 
-| Field | What to type | Why |
-|---|---|---|
-| **Name** | `XBlitzv3` | Must contain `Blitz` (see `Map.ArenaWorldFilter`, default `Blitz`). Any other name stays vanilla. |
-| **Seed** | `XBlitz` | Optional. Vanilla seed does **not** change the island. Use the same string so the world is obvious in the list. |
+### 5. New world (name + seed)
 
-Do **not** load a normal survival world with this mod enabled if you care about that save. Use a dedicated Blitz world.
+Still on the start screen:
 
-First join with no stamp key: the mod wipes the origin ocean patch and stamps halls / outposts / swamp / ruins, then sets `BlitzMap_v33` + `BlitzMap_frozen`. After that, `FreezeMap = true` keeps hammer builds; only `xblitz_rebuild` restamps.
+1. **Start** → **New** world (do not load a survival world).
+2. Fill in **exactly**:
 
-### 4. Dedicated character
+| Field | Type this |
+|---|---|
+| **Name** | `XBlitzv3` |
+| **Seed** | `XBlitz` |
 
-Make a **Blitz-only** character. Each join is a new match (`FreshMatchOnJoin`): skills, class and powers wipe and save into that `.fch`. Inventory / hammer is left alone.
+3. Create.
 
-### 5. Load in
+The **name** is what turns the island on. It must contain `Blitz`. Seed `XBlitz` is only a label; vanilla seed does not move the halls. A world named `Meadows` or `MyFarm` stays normal Valheim.
 
-1. Quit Valheim fully, then launch from the TMM profile.
-2. Select world **XBlitzv3**, character Blitz-only.
-3. F1 → XBlitz **Enabled** on, `Map.FreezeMap` true, `Map.Editor` false (play / locked).
-4. You spawn at the blue hall. Class draft should open. `[E] Eat` on the buffet tables.
-5. Log line: `Blitz map stamped` (first time) or `Blitz map frozen as template — no wipe, no restamp`.
+First join wipes the origin ocean patch and stamps the 300×40 m lane (halls, outposts, swamp, ruins). That is expected on an empty `XBlitzv3` world.
 
-If you spawn in a normal Valheim map: the world name does not contain `Blitz`, or the plugin is disabled.
+### 6. Enter the game
 
-Config after first launch: `BepInEx/config/com.xblitz.aram.cfg` in the same TMM profile.
+1. Select character **BlitzHero** and world **XBlitzv3**.
+2. **Start**.
+3. Press **F1**. You must see **XBlitz 0.36.2**. Turn **Enabled** on, `Map.FreezeMap` **true**, `Map.Editor` **false**.
+4. You spawn at the **blue hall**. Class draft should open. Eat at the buffet tables (`[E]`).
+
+If F1 has no XBlitz: you launched from Steam, or the zip is in the wrong profile. Quit and **Launch** from TMM again.
+
+If the map is a normal Valheim world: the world name does not contain `Blitz`. Make a new world named `XBlitzv3`.
+
+### 7. After you finish a Blitz session
+
+In TMM, **disable XBlitz** (or F1 → Enabled off) before survival or other servers. Keep this save named `XBlitzv3`. Never put `Blitz` in a survival world name.
+
+Config file after first launch: `BepInEx/config/com.xblitz.aram.cfg` inside the same TMM profile.
 
 ## Build from source (developers only)
 
