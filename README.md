@@ -9,23 +9,52 @@ See [WORLD_GEN.md](WORLD_GEN.md) for the frozen layout.
 
 The island is **not** a vanilla seed. The mod stamps a fixed 300×40 m lane at the origin. Vanilla world seed does not move the halls.
 
+## IMPORTANT — vanilla / other servers
+
+**Safest habit:** Thunderstore **disable XBlitz**, or in-game **F1 → XBlitz → Enabled off**, *before* you connect to anyone else’s server or load a survival save. Keep the Blitz save named **`XBlitzv3`**. Do **not** put `Blitz` in survival world names.
+
+### Why
+
+XBlitz does **not** wipe “any world you join.” Wipe / restamp / height rewrite only run when the plugin is loaded **and** the **world name** contains `Blitz` (`Map.ArenaWorldFilter`, default `Blitz`, case-insensitive **substring**). A friend’s server named `Valheim` / `Dedicated` / `MyFarm` stays vanilla even if the DLL is still in the profile.
+
+The danger is a **name match**, not multiplayer itself:
+
+- `BlitzFarm`, `MyBlitz`, `xblitz-test` all count as an arena.
+- First join on a matching world with **no** stamp key still **deletes every building on the origin island** (the 300×40 m lane around 0,0), then stamps halls / outposts / swamp. `Map.FreezeMap = true` does **not** block that first stamp. Freeze only skips later restamps. `xblitz_rebuild` wipes that lane on purpose.
+- If you are a client on a host whose world name contains `Blitz`, that first stamp can claim and destroy objects on the host at origin.
+
+Disable the plugin (TMM toggle, or F1 **Enabled** off) when you leave Blitz. That is the switch that makes every other save and server vanilla. Empty world name = no wipe (fail closed). Empty `ArenaWorldFilter` = never an arena.
+
 ## Start a Blitz world (clone → play)
 
-### 1. Thunderstore profile
+**XBlitz is not on Thunderstore.** Searching TMM for “XBlitz” will find nothing. A friend installs two **store** mods, then **builds this GitHub repo** so the DLL drops into that same profile.
 
-Use [Thunderstore Mod Manager](https://www.overwolf.com/app/thunderstore-thunderstore_mod_manager) (or r2modman) with a Valheim profile that has:
+### 1. Thunderstore: only BepInEx + Jötunn
 
-- `denikson-BepInExPack_Valheim`
-- `ValheimModding-Jotunn`
-- **XBlitz enabled** after you build (TMM `mods.yml` `enabled: true`)
+1. Install [Thunderstore Mod Manager](https://www.overwolf.com/app/thunderstore-thunderstore_mod_manager) (or r2modman).
+2. Create a Valheim profile (any name, e.g. `Blitz`).
+3. In that profile’s **Online** tab, install:
+   - **BepInExPack Valheim** (`denikson-BepInExPack_Valheim`)
+   - **Jötunn** (`ValheimModding-Jotunn`)
+4. Do **not** expect XBlitz in that list. It is not published.
 
-Launch Valheim **from that profile**, not from a vanilla Steam shortcut.
+Always start the game with **Modded** / **Launch** on that profile. A normal Steam Play will not load these plugins.
 
 Add `-console` to Valheim launch options if F5 does nothing.
 
-### 2. Point the repo at your game
+### 2. Clone this repo and point it at *your* TMM profile
 
-`Environment.props` is gitignored. Create it in the **repo root** (next to `JotunnModStub.sln`):
+You need [Git](https://git-scm.com/) and the [.NET SDK](https://dotnet.microsoft.com/download) (the `dotnet` command).
+
+```
+git clone https://github.com/Akunuk/ValheimBlitzMode.git
+```
+
+`Environment.props` is not in git (each PC has different paths). Create it in the **repo root**, next to `JotunnModStub.sln`.
+
+Find your profile folder in TMM: profile → **Settings** → **Browse profile folder**. Inside it you want `BepInEx\plugins`. That full path is `MOD_DEPLOYPATH`.
+
+Example (change `YOU` and `Blitz` to your Windows user and profile name):
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -33,23 +62,33 @@ Add `-console` to Valheim launch options if F5 does nothing.
   <PropertyGroup>
     <VALHEIM_INSTALL>C:\Program Files (x86)\Steam\steamapps\common\Valheim</VALHEIM_INSTALL>
     <BEPINEX_PATH>$(VALHEIM_INSTALL)\BepInEx</BEPINEX_PATH>
-    <MOD_DEPLOYPATH>C:\Users\YOU\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Valheim\profiles\YOURPROFILE\BepInEx\plugins</MOD_DEPLOYPATH>
+    <MOD_DEPLOYPATH>C:\Users\YOU\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Blitz\BepInEx\plugins</MOD_DEPLOYPATH>
   </PropertyGroup>
 </Project>
 ```
 
-- `VALHEIM_INSTALL` — Steam Valheim folder.
-- `MOD_DEPLOYPATH` — that profile’s `BepInEx\plugins` folder (TMM copies the DLL here on Debug build).
+r2modman uses `%APPDATA%\r2modmanPlus-local\Valheim\profiles\<ProfileName>\BepInEx\plugins` instead.
 
-### 3. Build
+### 3. Build — this is how XBlitz appears in TMM
+
+Quit Valheim. From the repo root:
 
 ```
 dotnet build JotunnModStub.csproj -c Debug -p:SolutionDir="<this repo>\"
 ```
 
-`scripts/publish.ps1` copies the plugin into the TMM profile. Quit Valheim first if the DLL is locked.
+Use the real folder path, with a trailing `\`, for `SolutionDir`. Example: `-p:SolutionDir="C:\Users\YOU\ValheimBlitzMode\"`
 
-F1 in-game must show **XBlitz 0.36.2**. Thunderstore toggle or F1 **Enabled** off = vanilla.
+The build copies `XBlitz.dll` into `MOD_DEPLOYPATH`. That is the only way it shows up: as a **local plugin folder** in that profile (`Akunuk-XBlitz`), not as a Thunderstore download.
+
+Then in TMM:
+
+1. Open the same profile.
+2. Confirm **BepInEx** and **Jötunn** are enabled.
+3. Confirm a folder `Akunuk-XBlitz` (or `XBlitz.dll`) exists under that profile’s `BepInEx\plugins`.
+4. **Launch** from TMM.
+
+In-game, F1 must show **XBlitz 0.36.2**. If F1 has no XBlitz, the DLL did not land in this profile, or you launched vanilla Steam.
 
 ### 4. Create the world (name + seed)
 
@@ -82,13 +121,7 @@ Config after first launch: `BepInEx/config/com.xblitz.aram.cfg` in the same TMM 
 
 ## Build (short)
 
-Set `VALHEIM_INSTALL` in `Environment.props` (not committed). Then:
-
-```
-dotnet build JotunnModStub.csproj -c Debug -p:SolutionDir="<this repo>\"
-```
-
-Debug copy goes to your TMM / BepInEx plugins folder via `scripts/publish.ps1`.
+Same as §3. `Environment.props` is local. Debug build runs `scripts/publish.ps1` and copies the DLL into `MOD_DEPLOYPATH`.
 
 ## Console
 
