@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <Target Name="XBlitzCheckValheimInstall" BeforeTargets="BeforeBuild">
+    <Error
+      Condition="'$(VALHEIM_INSTALL)' == ''"
+      Text="XBlitz: copy Environment.props.example to Environment.props (next to JotunnModStub.sln) and set VALHEIM_INSTALL to your Valheim install. Without it, the build prints hundreds of missing-type errors." />
+    <Error
+      Condition="'$(VALHEIM_INSTALL)' != '' AND !Exists('$(VALHEIM_INSTALL)\valheim_Data\Managed\assembly_valheim.dll')"
+      Text="XBlitz: VALHEIM_INSTALL is '$(VALHEIM_INSTALL)' but valheim_Data\Managed\assembly_valheim.dll is missing. Steam must have Valheim installed. Fix the path in Environment.props." />
+  </Target>
+</Project>

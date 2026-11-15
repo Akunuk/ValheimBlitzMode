@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup>
+    <!-- Steam → Valheim → Manage → Browse local files. Must contain valheim_Data\Managed\assembly_valheim.dll -->
+    <VALHEIM_INSTALL>C:\Program Files (x86)\Steam\steamapps\common\Valheim</VALHEIM_INSTALL>
+    <BEPINEX_PATH>$(VALHEIM_INSTALL)\BepInEx</BEPINEX_PATH>
+    <!-- TMM: profile → Settings → Browse profile folder, then \BepInEx\plugins -->
+    <MOD_DEPLOYPATH>C:\Users\YOU\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Blitz\BepInEx\plugins</MOD_DEPLOYPATH>
+  </PropertyGroup>
+</Project>

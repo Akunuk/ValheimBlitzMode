@@ -50,34 +50,34 @@ You need [Git](https://git-scm.com/) and the [.NET SDK](https://dotnet.microsoft
 git clone https://github.com/Akunuk/ValheimBlitzMode.git
 ```
 
-`Environment.props` is not in git (each PC has different paths). Create it in the **repo root**, next to `JotunnModStub.sln`.
+`Environment.props` is **not** in git (each PC has different paths). **Copy the example first** — skipping this is what produces `280 Error(s)` on `dotnet build`.
 
-Find your profile folder in TMM: profile → **Settings** → **Browse profile folder**. Inside it you want `BepInEx\plugins`. That full path is `MOD_DEPLOYPATH`.
+From the **repo root** (the folder that contains `JotunnModStub.sln`):
 
-Example (change `YOU` and `Blitz` to your Windows user and profile name):
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<Project>
-  <PropertyGroup>
-    <VALHEIM_INSTALL>C:\Program Files (x86)\Steam\steamapps\common\Valheim</VALHEIM_INSTALL>
-    <BEPINEX_PATH>$(VALHEIM_INSTALL)\BepInEx</BEPINEX_PATH>
-    <MOD_DEPLOYPATH>C:\Users\YOU\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Blitz\BepInEx\plugins</MOD_DEPLOYPATH>
-  </PropertyGroup>
-</Project>
 ```
+copy Environment.props.example Environment.props
+```
+
+Edit `Environment.props`:
+
+1. `VALHEIM_INSTALL` — Steam → Valheim → Manage → **Browse local files**. That folder must contain `valheim_Data\Managed\assembly_valheim.dll`.
+2. `MOD_DEPLOYPATH` — TMM profile → **Settings** → **Browse profile folder**, then append `\BepInEx\plugins`.
 
 r2modman uses `%APPDATA%\r2modmanPlus-local\Valheim\profiles\<ProfileName>\BepInEx\plugins` instead.
 
+You also need the [.NET SDK](https://dotnet.microsoft.com/download) **and** the [.NET Framework 4.8 Developer Pack](https://dotnet.microsoft.com/download/dotnet-framework/net48) (targeting pack). SDK alone is not enough for `net48`.
+
 ### 3. Build — this is how XBlitz appears in TMM
 
-Quit Valheim. From the repo root:
+Quit Valheim. From the **repo root**:
 
 ```
-dotnet build JotunnModStub.csproj -c Debug -p:SolutionDir="<this repo>\"
+dotnet build JotunnModStub.sln -c Debug
 ```
 
-Use the real folder path, with a trailing `\`, for `SolutionDir`. Example: `-p:SolutionDir="C:\Users\YOU\ValheimBlitzMode\"`
+Do **not** run `dotnet build JotunnModStub.csproj` from the root (that file lives in `JotunnModStub\`). Do **not** skip `Environment.props`.
+
+If Valheim is missing or the path is wrong, the build now stops with **one** XBlitz error telling you to fix `VALHEIM_INSTALL`. Hundreds of CS0246 / missing-type errors still mean the same thing: game DLLs were not found.
 
 The build copies `XBlitz.dll` into `MOD_DEPLOYPATH`. That is the only way it shows up: as a **local plugin folder** in that profile (`Akunuk-XBlitz`), not as a Thunderstore download.
 
@@ -121,7 +121,7 @@ Config after first launch: `BepInEx/config/com.xblitz.aram.cfg` in the same TMM 
 
 ## Build (short)
 
-Same as §3. `Environment.props` is local. Debug build runs `scripts/publish.ps1` and copies the DLL into `MOD_DEPLOYPATH`.
+Same as §3. Copy `Environment.props.example` → `Environment.props` first. Debug build runs `scripts/publish.ps1` and copies the DLL into `MOD_DEPLOYPATH`.
 
 ## Console
 
