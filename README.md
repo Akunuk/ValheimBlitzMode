@@ -50,7 +50,7 @@ You need [Git](https://git-scm.com/) and the [.NET SDK](https://dotnet.microsoft
 git clone https://github.com/Akunuk/ValheimBlitzMode.git
 ```
 
-`Environment.props` is **not** in git (each PC has different paths). **Copy the example first** — skipping this is what produces `280 Error(s)` on `dotnet build`.
+`Environment.props` is **not** in git (each PC has different Steam / TMM paths). GitHub only has `Environment.props.example`. **Copy that first** — skipping this is what produces `280 Error(s)` on `dotnet build`.
 
 From the **repo root** (the folder that contains `JotunnModStub.sln`):
 
@@ -58,12 +58,26 @@ From the **repo root** (the folder that contains `JotunnModStub.sln`):
 copy Environment.props.example Environment.props
 ```
 
-Edit `Environment.props`:
+`Environment.props` is this XML (same as `Environment.props.example`). Change the two paths to **your** PC. Do not commit this file.
 
-1. `VALHEIM_INSTALL` — Steam → Valheim → Manage → **Browse local files**. That folder must contain `valheim_Data\Managed\assembly_valheim.dll`.
-2. `MOD_DEPLOYPATH` — TMM profile → **Settings** → **Browse profile folder**, then append `\BepInEx\plugins`.
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup>
+    <VALHEIM_INSTALL>C:\Program Files (x86)\Steam\steamapps\common\Valheim</VALHEIM_INSTALL>
+    <BEPINEX_PATH>$(VALHEIM_INSTALL)\BepInEx</BEPINEX_PATH>
+    <MOD_DEPLOYPATH>C:\Users\YOU\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Blitz\BepInEx\plugins</MOD_DEPLOYPATH>
+  </PropertyGroup>
+</Project>
+```
 
-r2modman uses `%APPDATA%\r2modmanPlus-local\Valheim\profiles\<ProfileName>\BepInEx\plugins` instead.
+| Property | What to put |
+|---|---|
+| `VALHEIM_INSTALL` | Steam → Valheim → Manage → **Browse local files**. That folder must contain `valheim_Data\Managed\assembly_valheim.dll`. Common: `D:\Steam\steamapps\common\Valheim` or `D:\SteamLibrary\steamapps\common\Valheim`. |
+| `MOD_DEPLOYPATH` | TMM profile → **Settings** → **Browse profile folder**, then append `\BepInEx\plugins`. Example: `C:\Users\ovidi\AppData\Roaming\Thunderstore Mod Manager\DataFolder\Valheim\profiles\ValhiemDev\BepInEx\plugins`. |
+| `BEPINEX_PATH` | Leave as `$(VALHEIM_INSTALL)\BepInEx`. |
+
+r2modman uses `%APPDATA%\r2modmanPlus-local\Valheim\profiles\<ProfileName>\BepInEx\plugins` instead. If you already have a working `Environment.props`, keep it after `git pull` — do not overwrite it with the example.
 
 You also need the [.NET SDK](https://dotnet.microsoft.com/download) **and** the [.NET Framework 4.8 Developer Pack](https://dotnet.microsoft.com/download/dotnet-framework/net48) (targeting pack). SDK alone is not enough for `net48`.
 
